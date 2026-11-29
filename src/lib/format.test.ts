@@ -1,14 +1,14 @@
 import { formatPrice, formatUnitPrice, pluralize } from '@/lib/format'
 
 describe('format', () => {
-  it('formats money with two decimals and the currency sign', () => {
+  it('formats money in hryvnias, dropping ",00" for whole amounts', () => {
     // Intl uses a narrow no-break space as the group separator in uk-UA.
-    expect(formatPrice(2.5).replace(/\s/g, ' ')).toBe('2,50 ₴')
-    expect(formatPrice(1234).replace(/\s/g, ' ')).toBe('1 234,00 ₴')
+    expect(formatPrice(2.5).replace(/\s/g, ' ')).toBe('2,50 грн')
+    expect(formatPrice(1234).replace(/\s/g, ' ')).toBe('1 234 грн')
   })
 
   it('adds the unit to a unit price', () => {
-    expect(formatUnitPrice(1.49, 'L').replace(/\s/g, ' ')).toBe('1,49 ₴ / л')
+    expect(formatUnitPrice(1.49, 'L').replace(/\s/g, ' ')).toBe('1,49 грн / л')
   })
 
   it.each([

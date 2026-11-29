@@ -69,11 +69,11 @@ export function CartView() {
             )}
             {unavailable.length > 0 ? (
               <Button size="lg" disabled>
-                Оформити замовлення
+                Оформити
               </Button>
             ) : (
               <Button size="lg" asChild>
-                <Link to="/checkout">Оформити замовлення</Link>
+                <Link to="/checkout">Оформити</Link>
               </Button>
             )}
           </CartSummary>

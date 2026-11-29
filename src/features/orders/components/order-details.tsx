@@ -12,6 +12,7 @@ import { CancelOrderButton } from './cancel-order-button'
 import { OrderInfo } from './order-info'
 import { OrderItemsTable } from './order-items-table'
 import { OrderStatusBadge } from './order-status-badge'
+import { RepeatOrderButton } from './repeat-order-button'
 
 type OrderDetailsProps = {
   orderId: number | null
@@ -53,7 +54,10 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
           </h1>
           <OrderStatusBadge status={order.status} />
         </div>
-        {order.status === 'NEW' && <CancelOrderButton orderId={order.id} />}
+        <div className="flex flex-wrap items-center gap-2">
+          <RepeatOrderButton orderId={order.id} />
+          {order.status === 'NEW' && <CancelOrderButton orderId={order.id} />}
+        </div>
       </div>
       <OrderInfo order={order} />
       <OrderItemsTable items={order.items} totalAmount={order.totalAmount} />

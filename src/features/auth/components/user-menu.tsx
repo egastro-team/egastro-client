@@ -21,7 +21,7 @@ export function UserMenu() {
 
   if (!isAuthenticated || !user) {
     return (
-      <Button variant="ghost" size="icon-lg" asChild className="rounded-full">
+      <Button variant="ghost" size="icon-lg" asChild className="rounded-full bg-muted">
         <Link to="/login" aria-label="Увійти">
           <UserIcon />
         </Link>
@@ -50,6 +50,12 @@ export function UserMenu() {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/account">
+            <UserIcon />
+            Особистий кабінет
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/recommendations">
             <SparklesIcon />

@@ -10,28 +10,31 @@ type CartSummaryProps = {
   children?: ReactNode
 }
 
+/** Figma «Підсумок». The API has no delivery fee, so only the goods total is shown. */
 export function CartSummary({ cart, children }: CartSummaryProps) {
   return (
     <section
       aria-labelledby="cart-summary-title"
-      className="flex flex-col gap-4 rounded-2xl border bg-card p-4 sm:p-5"
+      className="flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:p-5"
     >
       <h2 id="cart-summary-title" className="font-heading text-lg font-semibold">
-        Разом
+        Підсумок
       </h2>
-      <dl className="flex flex-col gap-2 text-sm">
+      <dl className="flex flex-col gap-1.5 text-sm">
         <div className="flex justify-between gap-2">
           <dt className="text-muted-foreground">
-            {cart.totalQuantity} {pluralize(cart.totalQuantity, 'одиниця', 'одиниці', 'одиниць')}{' '}
-            товару
+            Товари ({cart.totalQuantity}{' '}
+            {pluralize(cart.totalQuantity, 'одиниця', 'одиниці', 'одиниць')}):
           </dt>
-          <dd className="tabular-nums">{formatPrice(cart.totalAmount)}</dd>
+          <dd className="font-medium tabular-nums">{formatPrice(cart.totalAmount)}</dd>
         </div>
       </dl>
       <Separator />
       <p className="flex items-baseline justify-between gap-2">
-        <span className="font-medium">До сплати</span>
-        <span className="text-xl font-semibold tabular-nums">{formatPrice(cart.totalAmount)}</span>
+        <span className="font-semibold">Разом:</span>
+        <span className="text-xl font-bold text-primary tabular-nums">
+          {formatPrice(cart.totalAmount)}
+        </span>
       </p>
       {children}
     </section>

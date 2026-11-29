@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { CheckIcon, ShoppingCartIcon } from 'lucide-react'
+import { CheckIcon, PlusIcon } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
@@ -9,13 +8,12 @@ import { getErrorMessage } from '@/lib/api-error'
 
 import { useAddToCart, useCart } from '../api/cart-api'
 import { CART_MAX_QUANTITY } from '../schemas'
-import { QuantityStepper } from './quantity-stepper'
 
 type AddToCartButtonProps = {
   productId: number
   productName: string
   available: boolean
-  /** Full variant with a quantity picker (product page); compact icon button otherwise. */
+  /** Full-width button (product page); a compact "+" icon button otherwise. */
   variant?: 'compact' | 'full'
 }
 
@@ -30,7 +28,6 @@ export function AddToCartButton({
   const location = useLocation()
   const addToCart = useAddToCart()
   const { data: cart } = useCart()
-  const [quantity, setQuantity] = useState(1)
 
   const inCart = cart?.items.find((item) => item.productId === productId)?.quantity ?? 0
   const maxToAdd = Math.max(0, CART_MAX_QUANTITY - inCart)
@@ -41,12 +38,10 @@ export function AddToCartButton({
       navigate(loginPathFor(location))
       return
     }
-    const amount = variant === 'full' ? quantity : 1
     addToCart.mutate(
-      { productId, quantity: amount },
+      { productId, quantity: 1 },
       {
         onSuccess: () => {
-          setQuantity(1)
           toast.success(`«${productName}» додано в кошик`, {
             action: { label: 'До кошика', onClick: () => navigate('/cart') },
           })
@@ -56,55 +51,43 @@ export function AddToCartButton({
     )
   }
 
-  if (!available) {
+  const justAdded = addToCart.isSuccess && !addToCart.isPending
+
+  if (variant === 'compact') {
+    // Figma: a small square "+" next to the price.
     return (
       <Button
-        variant="outline"
-        disabled
-        size="lg"
-        className={variant === 'compact' ? 'h-9 w-full rounded-full' : 'h-10'}
+        size="icon-lg"
+        className="rounded-lg"
+        onClick={handleAdd}
+        disabled={!available || addToCart.isPending || (isAuthenticated && maxToAdd === 0)}
+        aria-label={
+          available ? `Додати «${productName}» в кошик` : `«${productName}» немає в наявності`
+        }
       >
-        Немає в наявності
+        {justAdded ? <CheckIcon /> : <PlusIcon />}
       </Button>
     )
   }
 
-  if (variant === 'compact') {
+  if (!available) {
     return (
-      <Button
-        size="lg"
-        className="h-9 w-full rounded-full"
-        onClick={handleAdd}
-        disabled={addToCart.isPending || (isAuthenticated && maxToAdd === 0)}
-        aria-label={`Додати «${productName}» в кошик`}
-      >
-        {addToCart.isSuccess && !addToCart.isPending ? <CheckIcon /> : <ShoppingCartIcon />}
-        {addToCart.isSuccess && !addToCart.isPending ? 'У кошику' : 'У кошик'}
+      <Button variant="outline" disabled size="lg" className="h-11 w-full">
+        Немає в наявності
       </Button>
     )
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <QuantityStepper
-          label="Кількість"
-          value={quantity}
-          onChange={setQuantity}
-          max={Math.max(1, maxToAdd)}
-          disabled={addToCart.isPending || maxToAdd === 0}
-          className="h-10 [&_button]:size-10"
-        />
-        <Button
-          size="lg"
-          className="h-10 flex-1 sm:flex-none sm:px-6"
-          onClick={handleAdd}
-          disabled={addToCart.isPending || (isAuthenticated && maxToAdd === 0)}
-        >
-          <ShoppingCartIcon />
-          {addToCart.isPending ? 'Додаємо…' : 'Додати в кошик'}
-        </Button>
-      </div>
+      <Button
+        size="lg"
+        className="h-11 w-full text-base"
+        onClick={handleAdd}
+        disabled={addToCart.isPending || (isAuthenticated && maxToAdd === 0)}
+      >
+        {addToCart.isPending ? 'Додаємо…' : 'Додати у кошик'}
+      </Button>
       {inCart > 0 && (
         <p className="text-sm text-muted-foreground">
           У кошику вже {inCart}

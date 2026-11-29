@@ -48,10 +48,10 @@ export function CategoryNav({ activeCategoryId, hrefFor }: CategoryNavProps) {
                 to={hrefFor(category.id)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex h-9 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                  'flex h-9 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                   active
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'bg-card hover:border-primary/40 hover:bg-accent hover:text-accent-foreground',
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-card text-secondary-foreground ring-1 ring-border hover:bg-accent hover:text-accent-foreground',
                 )}
               >
                 {category.name}

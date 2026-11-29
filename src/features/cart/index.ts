@@ -1,4 +1,4 @@
-export { cartKeys, useCart } from './api/cart-api'
+export { addCartItem, cartKeys, useCart } from './api/cart-api'
 export { AddToCartButton } from './components/add-to-cart-button'
 export { CartButton } from './components/cart-button'
 export { CartRecommendations } from './components/cart-recommendations'

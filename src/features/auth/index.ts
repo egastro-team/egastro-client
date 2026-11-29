@@ -1,6 +1,8 @@
 export { useCurrentUserSync } from './api/auth-api'
+export { AccountSidebar } from './components/account-sidebar'
 export { GuestOnly } from './components/guest-only'
 export { LoginForm } from './components/login-form'
+export { ProfileCard } from './components/profile-card'
 export { RegisterForm } from './components/register-form'
 export { RequireAdmin } from './components/require-admin'
 export { RequireAuth } from './components/require-auth'

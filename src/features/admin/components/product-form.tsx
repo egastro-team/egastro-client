@@ -169,7 +169,7 @@ export function ProductForm({
         <FormTextField
           control={form.control}
           name="price"
-          label="Ціна, ₴"
+          label="Ціна, грн"
           inputMode="decimal"
           placeholder="0.00"
           description="Ціна за одиницю виміру."

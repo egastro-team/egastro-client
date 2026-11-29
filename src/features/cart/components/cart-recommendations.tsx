@@ -1,6 +1,7 @@
-import { ArrowRightIcon, FlameIcon, SparklesIcon } from 'lucide-react'
+import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -49,7 +50,6 @@ export function CartRecommendations({ limit = RECOMMENDATIONS_LIMIT }: CartRecom
   if (data.items.length === 0) return null
 
   const isModel = data.source === 'MODEL'
-  const Icon = isModel ? SparklesIcon : FlameIcon
 
   return (
     <section
@@ -58,13 +58,12 @@ export function CartRecommendations({ limit = RECOMMENDATIONS_LIMIT }: CartRecom
     >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="flex flex-col gap-1">
-          <h2
-            id="cart-recommendations-title"
-            className="flex items-center gap-2 font-heading text-xl font-bold"
-          >
-            <Icon className="size-5 text-primary" aria-hidden />
-            {isModel ? 'З цим товаром часто купують' : 'Популярне'}
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="cart-recommendations-title" className="font-heading text-lg font-bold">
+              {isModel ? 'З цим товаром часто купують' : 'Популярне'}
+            </h2>
+            {isModel && <Badge className="rounded-full">ML-підбір</Badge>}
+          </div>
           <p className="text-sm text-muted-foreground">
             {isModel
               ? 'Підібрано на основі товарів у вашому кошику.'

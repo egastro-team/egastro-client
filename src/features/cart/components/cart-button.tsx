@@ -14,7 +14,12 @@ export function CartButton() {
   const label = count > 0 ? `Кошик, товарів: ${count}` : 'Кошик'
 
   return (
-    <Button variant="ghost" size="icon-lg" asChild className="relative rounded-full">
+    <Button
+      variant="ghost"
+      size="icon-lg"
+      asChild
+      className="relative rounded-full bg-accent text-primary hover:bg-primary/15 hover:text-primary"
+    >
       <Link to="/cart" aria-label={label}>
         <ShoppingCartIcon />
         {count > 0 && (

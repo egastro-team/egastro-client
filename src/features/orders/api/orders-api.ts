@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { cartKeys } from '@/features/cart'
+import { addCartItem, cartKeys } from '@/features/cart'
 import { apiClient } from '@/lib/api-client'
 import { getApiStatus } from '@/lib/api-error'
 
@@ -92,5 +92,42 @@ export function useCancelOrder() {
         void queryClient.invalidateQueries({ queryKey: orderKeys.detail(id) })
       }
     },
+  })
+}
+
+export type RepeatOrderResult = {
+  orderId: number
+  added: number
+  skipped: string[]
+}
+
+/**
+ * «Повторити» (Figma «Особистий кабінет»): puts the items of a past order back into the cart.
+ * There is no bulk endpoint, so items are added one by one; deleted or unavailable products are
+ * skipped and reported instead of failing the whole action.
+ */
+export function useRepeatOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (orderId: number): Promise<RepeatOrderResult> => {
+      const order = await queryClient.fetchQuery({
+        queryKey: orderKeys.detail(orderId),
+        queryFn: () => fetchOrder(orderId),
+      })
+      let added = 0
+      const skipped: string[] = []
+      // Sequential on purpose: each call returns the whole server cart.
+      for (const item of order.items) {
+        try {
+          // oxlint-disable-next-line no-await-in-loop
+          await addCartItem({ productId: item.productId, quantity: item.quantity })
+          added += 1
+        } catch {
+          skipped.push(item.productName)
+        }
+      }
+      return { orderId, added, skipped }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: cartKeys.all }),
   })
 }

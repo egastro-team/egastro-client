@@ -63,6 +63,6 @@ describe('CartView', () => {
     expect(
       await screen.findByText('Видаліть товари, яких немає в наявності, щоб оформити замовлення.'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Оформити замовлення' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Оформити' })).toBeDisabled()
   })
 })
