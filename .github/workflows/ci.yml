@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -40,10 +40,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Backend: the team's Spring Boot API + PostgreSQL with the catalog seed. No mocks.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: egastro-team/egastro-server
           ref: ${{ inputs.server_ref || 'main' }}
@@ -51,7 +51,7 @@ jobs:
       - name: Start PostgreSQL with the catalog seed
         working-directory: server
         run: docker compose up -d --wait
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -74,7 +74,7 @@ jobs:
           echo "Backend did not start"; tail -n 100 backend.log; exit 1
 
       # Frontend
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -86,7 +86,7 @@ jobs:
 
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
@@ -95,7 +95,7 @@ jobs:
           retention-days: 7
       - name: Upload backend log
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-log
           path: backend.log
