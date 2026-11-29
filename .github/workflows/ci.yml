@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      server_ref:
+        description: egastro-server branch, tag or SHA for the e2e job
+        default: main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Typecheck, lint, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test:run
+      - run: npm run build
+
+  e2e:
+    name: E2E on the real backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Backend: the team's Spring Boot API + PostgreSQL with the catalog seed. No mocks.
+      - uses: actions/checkout@v4
+        with:
+          repository: egastro-team/egastro-server
+          ref: ${{ inputs.server_ref || 'main' }}
+          path: server
+      - name: Start PostgreSQL with the catalog seed
+        working-directory: server
+        run: docker compose up -d --wait
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: server/pom.xml
+      - name: Start the backend
+        working-directory: server
+        run: |
+          chmod +x mvnw
+          # `update` keeps the seeded tables (the default `create-drop` would recreate them empty).
+          nohup ./mvnw -B -q spring-boot:run \
+            -Dspring-boot.run.arguments=--spring.jpa.hibernate.ddl-auto=update \
+            > ../backend.log 2>&1 &
+      - name: Wait for the API
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:8080/api/categories > /dev/null; then echo "API is up"; exit 0; fi
+            sleep 2
+          done
+          echo "Backend did not start"; tail -n 100 backend.log; exit 1
+
+      # Frontend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run e2e tests
+        run: npm run e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+      - name: Upload backend log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-log
+          path: backend.log
+          retention-days: 7

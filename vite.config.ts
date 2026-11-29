@@ -30,6 +30,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Playwright specs in e2e/ run separately (`npm run e2e`).
+    include: ['src/**/*.test.{ts,tsx}'],
     globals: true,
     setupFiles: ['./src/test/storage-polyfill.ts', './src/test/setup.ts'],
     css: true,
